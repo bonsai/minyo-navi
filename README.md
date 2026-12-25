@@ -12,7 +12,7 @@ open-minyo（傘）
  ├─ kaidou-minyou ... スポット・座標の正本【DATABASE】（音声ナビUIは2026-12-25に本repoへ統合）
  ├─ minyo-map / neo-minyo-map ... ミンヨウマップ（地平・公開地図）
  ├─ minyo-sugoroku ... スゴロク（LAND内蔵・独立）
- └─ ミンヨウクエスト（企画層） ... 全国の7つの民謡・民踊を集める（正本: minyou-projects/docs/udc2026/minyou-quest-7songs-20261225.md）
+ └─ ミンヨウクエスト（企画層） ... 和歌山県の7曲の民謡・民踊を集める（正本: minyou-projects/docs/udc2026/minyou-quest-7songs-20261225.md）
 ```
 
 | 画面 | repo | データ依存 | Worker |
@@ -25,9 +25,9 @@ open-minyo（傘）
 
 ## ミンヨウクエスト（別体験・URLのみの疎結合）
 
-ミンヨウナビとは**別物**。全国7曲を歩いて集めるクエスト体験は field-walk Worker 配信の別ページ:
+ミンヨウナビとは**別物**。和歌山版と全国版のクエスト体験は field-walk Worker 配信の別ページ:
 
-- 和歌山版（7曲・ヴァーチャルツアー・既定）: `https://minyo-quest-wakayama.vonsai-apps.workers.dev/quest7`
+- 和歌山版（既定・7曲・ヴァーチャルツアー・置き手紙・sim-gps）: `https://minyo-quest-wakayama.vonsai-apps.workers.dev/quest7`
 - 全国版（デモ）: 同上 `?data=quest7`
 
 ナビ本体には取り込まない（リンクのみ）。出典確認は**ジャパンサーチ**（国立国会図書館）API を
