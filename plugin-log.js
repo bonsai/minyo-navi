@@ -21,9 +21,9 @@ var FieldLogPlugin = {
         return row;
       },
       geo: function(p){
+        // 最寄りスポット: pos:update / spot:near イベント経由で各プラグインが記録（bus契約）
         return this.log("geo", { lat: p.lat, lng: p.lng, acc: p.acc || "", speed: p.speed || "",
-          heading: p.heading || "", pos_source: p.source || "gps",
-          nearest: Navi.nearestInfo(p), inRange: Navi.inRangeInfo(p) });
+          heading: p.heading || "", pos_source: p.source || "gps" });
       },
       _refresh: function(){
         var rows = this._load();
