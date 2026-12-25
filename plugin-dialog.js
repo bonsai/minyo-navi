@@ -105,10 +105,18 @@ var DialogPlugin = {
     this.speak = speak;
 
     var self = this;
+    function nearestSpot(){
+      // radarプラグインに依存しない（換骨奪胎: radarを外しても対話ナビは動く）
+      var spots = Navi.config.spots, best = null;
+      for (var i = 0; i < spots.length; i++){
+        var d = Navi.geo.haversineKm(state.pos.lat, state.pos.lng, spots[i].lat, spots[i].lng);
+        if (!best || d < best.d) best = { d: d, s: spots[i] };
+      }
+      return best ? { song: best.s.song, place: best.s.place, pref: best.s.pref, dist: best.d } : null;
+    }
     function dialogTick(){
       if (!state.dialogOn || !state.pos) return;
-      Navi.plugins.get("radar").computeAll();
-      var c = state.computed[0];
+      var c = nearestSpot();
       if (!c){ state.dialogTimer = setTimeout(dialogTick, 1000); return; }
       var distM = c.dist * 1000;
       var y = yokaiFor(c.pref, c.song);
