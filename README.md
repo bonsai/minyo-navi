@@ -8,17 +8,17 @@
 ```
 open-minyo（傘）
  ├─ minyo-radar   ... レーダー（発見の入口・spot JSONを読むだけ）
- ├─ minyo-navi    ... 民謡ナビ（本repo・歩く体験の本体・Worker接続）
+ ├─ minyo-navi    ... 民謡・民踊ナビ（本repo・歩く体験の本体・Worker接続）
  ├─ kaidou-minyou ... スカウター（音のみ・視線不要・奈良）
  ├─ minyo-map / neo-minyo-map ... ミンヨウマップ（地平・公開地図）
  ├─ minyo-sugoroku ... スゴロク（LAND内蔵・独立）
- └─ ミンヨウクエスト（企画層） ... 全国の7つの民謡を集める（正本: minyou-projects/docs/udc2026/minyou-quest-7songs-20261225.md）
+ └─ ミンヨウクエスト（企画層） ... 全国の7つの民謡・民踊を集める（正本: minyou-projects/docs/udc2026/minyou-quest-7songs-20261225.md）
 ```
 
 | 画面 | repo | データ依存 | Worker |
 |---|---|---|---|
 | レーダー | minyo-radar `app.html` | spot JSON（読むだけ） | 使わない（オフライン成立） |
-| **民謡ナビ** | **minyo-navi（本repo）** | spot JSON + Worker | **使う**（`/notes` `/sessions` `/spots`・認証必須） |
+| **民謡・民踊ナビ** | **minyo-navi（本repo）** | spot JSON + Worker | **使う**（`/notes` `/sessions` `/spots`・認証必須） |
 | スカウター | minyo-radar `scouter.html` | spot JSON（音源はリンクのみ） | 使わない |
 | マップ | minyo-map系 | GSI/OSMタイル（外部） | 使わない |
 
