@@ -18,7 +18,7 @@ open-minyo（傘）
 |---|---|---|---|
 | レーダー | minyo-radar `app.html` | spot JSON（読むだけ） | 使わない（オフライン成立） |
 | **民謡・民踊ナビ** | **minyo-navi（本repo）** | spot JSON（正本: 本repo `data/*.json`）+ Worker | **使う**（`/notes` `/sessions` `/spots`・認証必須） |
-| ミンヨウクエスト（別物） | minyo-radar `quest7.html`（field-walk Worker 配信） | `quest7.json`（全国7曲・大窪対話）/ `quest7-wakayama.json`（和歌山50件） | 静的配信のみ（API 依存なし） |
+| ミンヨウクエスト（別物） | **minyo-quest**（正本・Cloudflare Workers 配信） | `public/data/quest7-wakayama7.json`（和歌山7曲）/ `quest7.json`（全国版デモ）/ `quest7-wakayama.json`（和歌山50件） | `/api/spots` `/api/geo` `/letters` |
 | スカウター | minyo-radar `scouter.html` | spot JSON（音源はリンクのみ） | 使わない |
 | マップ | minyo-map系 | GSI/OSMタイル（外部） | 使わない |
 
