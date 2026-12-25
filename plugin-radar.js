@@ -31,7 +31,7 @@ var RadarPlugin = {
       var W = radar.clientWidth || 320;
       var inCount = 0;
 
-      // 近傍3件にフォーカス（#52）: 3件以外は dim
+      // さっぱり表示（2026-12-25）: 範囲内の全スポットを同じ点で表示。「あることがわかる」程度。
       state.computed.forEach(function(c, rank){
         if (c.dist > state.rangeKm) return;
         inCount++;
@@ -40,14 +40,11 @@ var RadarPlugin = {
         var rad = c.bearing * Math.PI / 180;
         var x = W / 2 + Math.sin(rad) * rPx;
         var y = W / 2 - Math.cos(rad) * rPx;
-        var focus = rank < 3;
         var btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "blip" + (state.selected === c.idx ? " selected" : "") + (focus ? "" : " dim");
-        if (!focus){ btn.style.opacity = "0.35"; btn.style.transform = "scale(0.7)"; }
+        btn.className = "blip" + (state.selected === c.idx ? " selected" : "");
         btn.style.left = x + "px";
         btn.style.top = y + "px";
-        btn.style.animationDelay = ((c.idx % 7) * 0.35) + "s";
         btn.setAttribute("aria-label", c.song + "、" + Navi.geo.fmtDist(c.dist) + "、" + dirName(c.bearing));
         btn.addEventListener("click", function(){ selectSpot(c.idx, false); });
         blips.appendChild(btn);
@@ -62,12 +59,10 @@ var RadarPlugin = {
       list.innerHTML = "";
       state.computed.forEach(function(c, rank){
         var inRange = c.dist <= state.rangeKm;
-        var focus = rank < 3;
         var li = document.createElement("li");
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "spot-btn" + (inRange ? "" : " out") + (state.selected === c.idx ? " selected" : "");
-        if (!focus && inRange) btn.style.opacity = "0.55";
         btn.innerHTML =
           '<span class="spot-main">' + ctx.esc(c.song) + '</span>' +
           '<span class="spot-sub">' + ctx.esc(c.place) + '・' + Navi.geo.fmtDist(c.dist) + '・' + dirName(c.bearing) + '</span>';
@@ -76,7 +71,7 @@ var RadarPlugin = {
         list.appendChild(li);
       });
       document.getElementById("listCount").textContent =
-        "表示 " + Math.min(state.computed.length, 12) + " / 全 " + state.computed.length;
+        "全 " + state.computed.length + " 件";
       renderDetail();
     }
     this.render = render;

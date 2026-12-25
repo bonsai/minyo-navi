@@ -19,8 +19,20 @@ open-minyo（傘）
 |---|---|---|---|
 | レーダー | minyo-radar `app.html` | spot JSON（読むだけ） | 使わない（オフライン成立） |
 | **民謡・民踊ナビ** | **minyo-navi（本repo）** | spot JSON（正本: kaidou-minyou `data/*.json`）+ Worker | **使う**（`/notes` `/sessions` `/spots`・認証必須） |
+| ミンヨウクエスト（別物） | minyo-radar `quest7.html`（field-walk Worker 配信） | `quest7.json`（全国7曲・大窪対話）/ `quest7-wakayama.json`（和歌山50件） | 静的配信のみ（API 依存なし） |
 | スカウター | minyo-radar `scouter.html` | spot JSON（音源はリンクのみ） | 使わない |
 | マップ | minyo-map系 | GSI/OSMタイル（外部） | 使わない |
+
+## ミンヨウクエスト（別体験・URLのみの疎結合）
+
+ミンヨウナビとは**別物**。全国7曲を歩いて集めるクエスト体験は field-walk Worker 配信の別ページ:
+
+- 全国版: `https://okubo-field-walk-20261224.vonsai-apps.workers.dev/quest7`
+- 和歌山版（50地点・実地テスト用）: 同上 `?data=quest7-wakayama`
+
+ナビ本体には取り込まない（リンクのみ）。出典確認は**ジャパンサーチ**（国立国会図書館）API を
+画面内検索として採用（NDLラボ チュートリアル https://lab.ndl.go.jp/data_set/tutorial/app_tutorial/ 準拠）。
+音源は配信しない（G2権利対応）。
 
 ## 疎結合のルール
 

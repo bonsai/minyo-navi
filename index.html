@@ -54,6 +54,17 @@
   .badge-gps-off{border-color:var(--amber-dim);color:var(--amber);}
   .inrange-flash{animation:inFlash 0.8s ease-in-out 2}
   @keyframes inFlash{0%,100%{box-shadow:0 0 0 0 rgba(125,255,158,0)}50%{box-shadow:0 0 24px 6px rgba(125,255,158,.55)}}
+  /* ジャパンサーチ検索（NDLラボ チュートリアル採用） */
+  .jps-box{margin-top:8px;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:10px;}
+  .jps-box h3{margin:0 0 6px;font-size:13px;color:var(--phosphor);}
+  .jps-row{display:flex;gap:6px;margin:6px 0;}
+  .jps-row select{flex:1;background:var(--bg2);color:var(--text);border:1px solid var(--line);
+    border-radius:6px;padding:6px;font:inherit;font-size:12px;}
+  .jps-res a{display:block;font-size:12px;color:var(--phosphor);word-break:break-all;
+    text-decoration:none;padding:3px 0;border-bottom:1px solid var(--line);}
+  .jps-res a:last-child{border-bottom:0;}
+  .jps-note{font-size:11px;color:var(--muted);margin:4px 0;line-height:1.5;}
 </style>
 </head>
 <body>
@@ -127,6 +138,27 @@
   </div>
   <ul class="spots" id="spotList"></ul>
 
+  <div class="jps-box">
+    <h3>ミンヨウクエスト（別体験・リンクのみ）</h3>
+    <p class="jps-note">ミンヨウナビとは<b>別物</b>。全国7曲を歩いて集めるクエスト体験は Worker 配信用の別ページ。ここには取り込まない（URLのみの疎結合）。</p>
+    <div class="jps-row">
+      <a class="navi-btn" style="flex:1; text-align:center; text-decoration:none; display:block;" href="https://okubo-field-walk-20261224.vonsai-apps.workers.dev/quest7" target="_blank" rel="noopener">▶ ミンヨウクエスト7曲デモ（全国版）</a>
+    </div>
+    <div class="jps-row">
+      <a class="navi-btn" style="flex:1; text-align:center; text-decoration:none; display:block;" href="https://okubo-field-walk-20261224.vonsai-apps.workers.dev/quest7?data=quest7-wakayama" target="_blank" rel="noopener">▶ 和歌山版（50地点・実地テスト用）</a>
+    </div>
+  </div>
+
+  <div class="jps-box">
+    <h3>ジャパンサーチで資料を探す（出典確認）</h3>
+    <p class="jps-note">曲名でジャパンサーチ（国立国会図書館）を検索し、録音・歌詞・図書の資料にたどれます。<b>音源は配信しません。</b>結果は端末内に24時間キャッシュ。</p>
+    <div class="jps-row">
+      <select id="jpsSongSel"></select>
+      <button type="button" class="navi-btn" id="jpsBtn" style="flex:0 0 auto;">検索</button>
+    </div>
+    <div class="jps-res" id="jpsResults"></div>
+  </div>
+
   <div class="reflect">
     <h3>📝 感想・気づき（帰還後でも記入可）</h3>
     <div class="field">
@@ -186,6 +218,65 @@
   <script src="plugin-notes.js"></script>
   <script>
     Navi.start();
+  </script>
+  <script>
+    // ジャパンサーチ検索（NDLラボ チュートリアル採用・CORS * 確認済み）
+    // クリック時のみリクエスト。結果は localStorage キャッシュ（24h）。音源は配信しない。
+    (function(){
+      var JPS_API = "https://jpsearch.go.jp/api/item/search/jps-cross";
+      var TTL = 24 * 3600 * 1000;
+      // 曲名→検索キーワード（曲名そのままでは該当なしのものを言い換える・quest7.html と共通）
+      var JPS_KEYWORD = {
+        "大窪の地搗唄": "地搗唄 和歌山",
+        "ちゃっきり節": "ちゃっきり節 静岡",
+        "佐渡おけさ": "佐渡おけさ 民謡",
+        "江州音頭": "江州音頭 滋賀"
+      };
+      function kw(song){ return JPS_KEYWORD[song] || song; }
+      var sel = document.getElementById("jpsSongSel");
+      var box = document.getElementById("jpsResults");
+      Navi.config.spots.forEach(function(s){
+        var o = document.createElement("option");
+        o.value = s.song; o.textContent = s.song + "（" + s.place + "）";
+        sel.appendChild(o);
+      });
+      function esc(t){ var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+      document.getElementById("jpsBtn").addEventListener("click", async function(){
+        var song = sel.value;
+        if(!song) return;
+        box.innerHTML = '<p class="jps-note">検索中…</p>';
+        try{
+          var ck = "jps-navi-" + song, items = null;
+          try{
+            var c = JSON.parse(localStorage.getItem(ck) || "null");
+            if(c && Date.now() - c.t < TTL) items = c.items;
+          }catch(_){}
+          if(!items){
+            var res = await fetch(JPS_API + "?" + new URLSearchParams({ keyword: kw(song), size: "5" }));
+            if(!res.ok) throw new Error("HTTP " + res.status);
+            var data = await res.json();
+            items = (data.list || []).map(function(it){
+              return {
+                title: (it.common && it.common.title) || "",
+                url: (it.common && it.common.linkUrl) || ("https://jpsearch.go.jp/item/" + encodeURIComponent(it.id)),
+                db: (it.common && it.common.database) || ""
+              };
+            }).filter(function(it){ return it.title; });
+            try{ localStorage.setItem(ck, JSON.stringify({ t: Date.now(), items: items })); }catch(_){}
+          }
+          if(!items.length){ box.innerHTML = '<p class="jps-note">該当なし（「' + esc(song) + '」）</p>'; return; }
+          box.innerHTML = "";
+          items.forEach(function(it){
+            var a = document.createElement("a");
+            a.href = it.url; a.target = "_blank"; a.rel = "noopener";
+            a.textContent = "🔗 " + it.title + (it.db ? "〔" + it.db + "〕" : "");
+            box.appendChild(a);
+          });
+        }catch(e){
+          box.innerHTML = '<p class="jps-note">検索できませんでした（' + esc(e.message || String(e)) + '）</p>';
+        }
+      });
+    })();
   </script>
 
   <footer>

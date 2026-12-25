@@ -61,8 +61,8 @@
   }
   .radar-frame svg.rings{position:absolute;inset:0;width:100%;height:100%;}
   .sweep{position:absolute;inset:0;border-radius:50%;pointer-events:none;
-    background:conic-gradient(from 0deg, rgba(125,255,158,.34) 0deg, rgba(125,255,158,.10) 34deg, rgba(125,255,158,0) 70deg, rgba(125,255,158,0) 360deg);
-    animation:spin 4.5s linear infinite;mix-blend-mode:screen;}
+    background:conic-gradient(from 0deg, rgba(125,255,158,.16) 0deg, rgba(125,255,158,.05) 34deg, rgba(125,255,158,0) 70deg, rgba(125,255,158,0) 360deg);
+    animation:spin 6s linear infinite;mix-blend-mode:screen;}
   @keyframes spin{to{transform:rotate(360deg);}}
   @media (prefers-reduced-motion: reduce){ .sweep{animation:none;opacity:.35;} .blip{animation:none !important;} }
   .cardinal{position:absolute;font-size:10px;font-weight:800;color:var(--phosphor);
@@ -75,17 +75,15 @@
   .center-mark::before,.center-mark::after{content:"";position:absolute;background:var(--phosphor);box-shadow:0 0 5px var(--glow);}
   .center-mark::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%);}
   .center-mark::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%);}
+  /* レーダーはさっぱり（2026-12-25）: 「あることがわかる」点のみ。パルス・外輪・dim は廃止。 */
   .blip{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;
-    appearance:none;border:0;background:transparent;cursor:pointer;padding:0;
-    animation:pulse 2.6s ease-in-out infinite;}
-  .blip::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;
+    appearance:none;border:0;background:transparent;cursor:pointer;padding:0;}
+  .blip::before{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;
     transform:translate(-50%,-50%);border-radius:50%;background:var(--phosphor);
-    box-shadow:0 0 9px 2px rgba(125,255,158,.75),0 0 3px #eafff0;}
-  .blip::after{content:"";position:absolute;left:50%;top:50%;width:19px;height:19px;
-    transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(125,255,158,.45);}
-  .blip.selected::before{background:var(--amber);box-shadow:0 0 11px 3px rgba(251,191,36,.8);}
-  .blip.selected::after{border-color:rgba(251,191,36,.8);width:26px;height:26px;}
-  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.72;}}
+    box-shadow:0 0 6px 1px rgba(125,255,158,.6);}
+  .blip.selected::before{background:var(--amber);box-shadow:0 0 10px 2px rgba(251,191,36,.8);}
+  .blip.selected::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;
+    transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(251,191,36,.7);}
   .radar-meta{display:flex;justify-content:space-between;gap:6px;margin:5px 2px 0;font-size:11px;color:var(--muted);}
   .radar-meta .mono{color:var(--phosphor);}
 
