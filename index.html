@@ -84,7 +84,7 @@
   <div class="navi-bar">
     <button type="button" class="navi-btn" id="parkBtn">🅿️ 駐車場を記録</button>
     <button type="button" class="navi-btn" id="trailBtn">👣 trail 記録</button>
-    <button type="button" class="navi-btn warn" id="dialogBtn">🗣️ 対話ナビ</button>
+    <button type="button" class="navi-btn warn" id="dialogBtn">🦝 狸と対話ナビ</button>
     <button type="button" class="navi-btn" id="simBtn" title="テスト用・実GPSではない">🧪 疑似trail</button>
   </div>
 
@@ -280,7 +280,7 @@
   </script>
 
   <footer>
-    <p><strong>民謡・民踊ナビ</strong> — 対話ナビで現地へ歩く（プラグインアーキテクチャ・SPEC v1.0）。<strong>実GPS専用</strong>（デモ位置なし）。
+    <p><strong>民謡・民踊ナビ</strong> — 狸がきざなセリフで誘導する対話ナビで現地へ歩く（プラグインアーキテクチャ・SPEC v1.0）。<strong>実GPS専用</strong>（デモ位置なし）。
     trail・駐車場・感想は端末内に記録され、後から書き出しできます。地点noteは認証付きリンクから投稿（GPS座標は送信しません）。<br><span style="color:#fbbf24">🧪 疑似trailはテスト専用（実GPSではない）。現地検証は実GPSで。</span></p>
     <p>データ出典: 本repo（minyo-navi）data/*.json（街道民謡・民踊スポット正本・5県36件＋クエスト7曲。2026-12-25 完全統合）。座標は大半が市町村レベルの概略（area）で要検証です。音声ナビ「迷っていいとも！」（voice-navi.html）は対話ナビ（🗣️）に統合済み。</p>
   </footer>
@@ -290,6 +290,7 @@
 <!-- 対話ナビ（全画面） -->
 <div id="dialogNav" role="dialog" aria-label="対話ナビ">
   <div class="dn-face" id="dnFace">🦝</div>
+  <!-- 和歌山7曲はバケ狸が対話で誘導（plugin-dialog.js） -->
   <div class="dn-line" id="dnLine">…</div>
   <div class="dn-sub" id="dnSub"></div>
   <div class="dn-dist" id="dnDist">–</div>
@@ -301,6 +302,6 @@
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 </script>
 <style>.tool-switcher{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9999;display:flex;gap:4px;background:rgba(6,14,9,.92);border:1px solid rgba(125,255,158,.45);border-radius:999px;padding:5px 8px;font:600 12px sans-serif;backdrop-filter:blur(6px)}.tool-switcher a{color:#d8f5df;text-decoration:none;padding:5px 10px;border-radius:999px}.tool-switcher a.active{background:#7dff9e;color:#04140a}</style>
-<nav class="tool-switcher" aria-label="4ツール切替"><a href="https://bonsai.github.io/minyo-radar/src/pwa/scouter.html">レーダー</a><a href="https://minyo-quest-wakayama.vonsai-apps.workers.dev/">マップ</a><a class="active" href="https://bonsai.github.io/minyo-navi/">ボイスナビ</a><a href="https://bonsai.github.io/minyo-radar/src/pwa/field-recorder-xr.html">XR</a></nav>
+<nav class="tool-switcher" aria-label="4ツール切替"><a href="https://bonsai.github.io/minyo-radar/src/pwa/scouter.html">レーダー</a><a href="https://okubo-field-walk-20261224.vonsai-apps.workers.dev/">マップ</a><a class="active" href="https://bonsai.github.io/minyo-navi/">ボイスナビ</a><a href="https://bonsai.github.io/minyo-radar/src/pwa/field-recorder-xr.html">XR</a></nav>
 </body>
 </html>
