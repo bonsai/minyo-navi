@@ -14,7 +14,7 @@ var Navi = (function(){
   };
 
   var config = {
-    apiBase: "https://okubo-field-walk-20261224.vonsai-apps.workers.dev",
+    apiBase: "https://minyo-quest-wakayama.vonsai-apps.workers.dev",
     token: null,          // 秘密付きURL #t= から注入（localStorageに残さない）
     spots: []             // navi-data.js が代入する
   };

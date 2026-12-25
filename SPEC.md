@@ -85,7 +85,7 @@ const Navi = {
 | `/notes` | POST | 同上（body: `{spotId, text, name}`・GPS座標は送らない） |
 | `/sessions` | GET | 同上 |
 
-API ベース URL は `Navi.config.apiBase` で注入（本番: `https://okubo-field-walk-20261224.vonsai-apps.workers.dev`）。トークンは**秘密付きURLのハッシュ**（`#t=`）から取得し localStorage に残さない。
+API ベース URL は `Navi.config.apiBase` で注入（本番: `https://minyo-quest-wakayama.vonsai-apps.workers.dev`）。トークンは**秘密付きURLのハッシュ**（`#t=`）から取得し localStorage に残さない。
 
 ## 5. 既存機能 → プラグイン割付（現行 navi.html から）
 
@@ -120,6 +120,6 @@ API ベース URL は `Navi.config.apiBase` で注入（本番: `https://okubo-f
 
 ## 9. 検証状態（2026-12-25 時点）
 
-- PR #69 **MERGED**（9fac668）・Worker 再デプロイ済み → `https://okubo-field-walk-20261224.vonsai-apps.workers.dev`
+- PR #69 **MERGED**（9fac668）・Worker 再デプロイ済み → `https://minyo-quest-wakayama.vonsai-apps.workers.dev`（旧 `okubo-field-walk-20261224`）
 - 本番 `/notes` `/sessions` 無認証 GET → **403**（認証効いていることを実測）
 - 本SPECは設計。§7 の実装は次スプリント。現行 index.html は壊さず維持

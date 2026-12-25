@@ -27,8 +27,8 @@ open-minyo（傘）
 
 ミンヨウナビとは**別物**。全国7曲を歩いて集めるクエスト体験は field-walk Worker 配信の別ページ:
 
-- 全国版: `https://okubo-field-walk-20261224.vonsai-apps.workers.dev/quest7`
-- 和歌山版（50地点・実地テスト用）: 同上 `?data=quest7-wakayama`
+- 和歌山版（7曲・ヴァーチャルツアー・既定）: `https://minyo-quest-wakayama.vonsai-apps.workers.dev/quest7`
+- 全国版（デモ）: 同上 `?data=quest7`
 
 ナビ本体には取り込まない（リンクのみ）。出典確認は**ジャパンサーチ**（国立国会図書館）API を
 画面内検索として採用（NDLラボ チュートリアル https://lab.ndl.go.jp/data_set/tutorial/app_tutorial/ 準拠）。
