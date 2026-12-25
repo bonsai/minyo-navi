@@ -11,7 +11,7 @@ navi.html（40.8KB・単一ファイル）を、**換骨奪胎できるプラグ
 ```mermaid
 flowchart TD
     CORE["navi-core.js<br/>状態・イベントバス・レジストリ<br/>（DOMを持たない）"]
-    DATA["navi-data.js<br/>SPOTSデータ契約<br/>（spot JSON 正本 ← kaidou-minyou data/）"]
+    DATA["navi-data.js<br/>SPOTSデータ契約<br/>（spot JSON 正本 ← 本repo data/）"]
     P1["plugin-geo.js<br/>GPS/watch/疑似trail"]
     P2["plugin-radar.js<br/>レーダー描画・blip"]
     P3["plugin-dialog.js<br/>対話ナビ・音声"]
@@ -67,7 +67,7 @@ const Navi = {
 
 ### SPOTS（navi-data.js / spot JSON 正本由来）
 
-正本は **bonsai/kaidou-minyou `data/<県>.json`**（2026-12-25 統合・5県36スポット + クエスト7曲のうち正本未収録5曲）。
+正本は **本repo `data/<県>.json`**（2026-12-25 完全統合・5県36スポット + クエスト7曲のうち正本未収録5曲）。
 `navi-data.js` はそのスナップショット。座標修正は正本側でのみ行う。
 
 ```js
@@ -112,10 +112,10 @@ API ベース URL は `Navi.config.apiBase` で注入（本番: `https://minyo-q
 4. plugin-notes を新規実装（§4 の Worker API・本日デプロイ済み Worker に対して認証付きで実測）
 5. 換骨奪胎の確認テスト：plugin-radar を外してリストのみ／plugin-dialog を差し替えて無音・の2ケース
 
-## 8. kaidou-minyou 統合（2026-12-25）
+## 8. 音声ナビ「迷っていいとも！」統合（2026-12-25・完全統合）
 
 音声ナビ「迷っていいとも！」の責務を plugin-dialog + plugin-geo に統合。
-`voice-navi.html` の正本データ（data/*.json）は kaidou-minyou が【概念クラスDATABASE】として維持し、
+`voice-navi.html` と正本データ（data/*.json）は本repoが保持し、
 本repoは契約キーで参照する（import・iframe でコードを取り込まない）。
 
 ## 9. 検証状態（2026-12-25 時点）

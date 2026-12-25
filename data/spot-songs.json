@@ -1,0 +1,474 @@
+{
+ "about": "スポット（bonsai/kaidou-minyou）とご当地ソング（bonsai/zenkoku-seiha）の join。曲の正本は zenkoku-seiha 側、ここはキーで参照するだけ。match: exact=曲名一致 / partial=部分一致 / none=対応曲なし",
+ "generated": "2026-12-01",
+ "spots": [
+  {
+   "spot_id": "mie-iseondo",
+   "spot_song": "伊勢音頭",
+   "place": "古市・川崎",
+   "prefecture": "三重県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "mie-okibiki",
+   "spot_song": "お木曳木遣",
+   "place": "中島町・古市",
+   "prefecture": "三重県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "mie-okage",
+   "spot_song": "お蔭踊り",
+   "place": "宇治・おはらい町",
+   "prefecture": "三重県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "mie-owase",
+   "spot_song": "尾鷲節",
+   "place": "尾鷲市街",
+   "prefecture": "三重県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "mie-kuwana",
+   "spot_song": "桑名の殿様",
+   "place": "桑名宿",
+   "prefecture": "三重県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "mie-kanko",
+   "spot_song": "かんこ踊り（羯鼓踊）",
+   "place": "池山（野登寺）",
+   "prefecture": "三重県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "mie-anori",
+   "spot_song": "安乗の人形芝居",
+   "place": "安乗",
+   "prefecture": "三重県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "nara-otaue",
+   "spot_song": "御田植歌",
+   "place": "春日大社",
+   "prefecture": "奈良県",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "御田植歌",
+     "artist": "",
+     "file": "ytdl-nara/03_春日大社御田植歌.mp3"
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "nara-asafu",
+   "spot_song": "麻布晒し唄",
+   "place": "柳生",
+   "prefecture": "奈良県",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "麻布晒し唄",
+     "artist": "",
+     "file": null
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "nara-okage",
+   "spot_song": "お蔭踊",
+   "place": "柳生",
+   "prefecture": "奈良県",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "お蔭踊",
+     "artist": "",
+     "file": "ytdl-nara/09_第16回剣聖の里柳生さくら祭【第2日目】.mp3"
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "nara-miwa-somen",
+   "spot_song": "三輪素麺掛け唄",
+   "place": "三輪",
+   "prefecture": "奈良県",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "三輪素麺掛け唄",
+     "artist": "",
+     "file": null
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "nara-kingyo",
+   "spot_song": "金魚音頭",
+   "place": "大和郡山",
+   "prefecture": "奈良県",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "金魚音頭",
+     "artist": "",
+     "file": "ytdl-nara/06_金魚「きんぎょ☆おんど」【こどもポップミュージック】.mp3"
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "nara-yoshino-kobiki",
+   "spot_song": "吉野木挽唄",
+   "place": "吉野",
+   "prefecture": "奈良県",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "吉野木挽唄",
+     "artist": "",
+     "file": "ytdl-nara/01_吉野木挽唄.mp3"
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "nara-yoshino-ikada",
+   "spot_song": "吉野筏流し歌",
+   "place": "吉野川",
+   "prefecture": "奈良県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "nara-chabatake",
+   "spot_song": "茶摘み唄",
+   "place": "大和高原（都祁）",
+   "prefecture": "奈良県",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "茶摘み唄",
+     "artist": "",
+     "file": "ytdl-nara/07_茶摘み｜歌詞付き｜夏も近づく八十八夜｜大人のための童謡・唱歌｜ Romanized： JP subs ⧸ English： EN subs.mp3"
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "osaka-kawachi",
+   "spot_song": "河内音頭",
+   "place": "常光寺",
+   "prefecture": "大阪府",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "河内音頭",
+     "artist": "河内家菊水丸",
+     "file": null
+    },
+    {
+     "title": "河内音頭",
+     "artist": "鉄砲光三郎",
+     "file": "ytdl-osaka/02_河内音頭　鉄砲光三郎.mp3"
+    },
+    {
+     "title": "河内音頭 〜ふしづくし〜",
+     "artist": "初音家康博",
+     "file": null
+    },
+    {
+     "title": "チエミの河内音頭",
+     "artist": "谷島明世",
+     "file": null
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "osaka-katano",
+   "spot_song": "交野節",
+   "place": "交野市星田・私市",
+   "prefecture": "大阪府",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "交野節",
+     "artist": "",
+     "file": null
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "osaka-sumiyoshi",
+   "spot_song": "住吉踊り",
+   "place": "住吉大社",
+   "prefecture": "大阪府",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "住吉踊り",
+     "artist": "",
+     "file": null
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "osaka-horie",
+   "spot_song": "大阪盆踊歌（堀江盆踊唄）",
+   "place": "堀江",
+   "prefecture": "大阪府",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "osaka-sanjikkoku",
+   "spot_song": "淀川三十石船唄",
+   "place": "枚方・淀川",
+   "prefecture": "大阪府",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "淀川三十石船唄",
+     "artist": "",
+     "file": null
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "osaka-danjiri",
+   "spot_song": "地車囃子（だんじり囃子）",
+   "place": "岸和田城下",
+   "prefecture": "大阪府",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "地車囃子（だんじり囃子）",
+     "artist": "",
+     "file": null
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "osaka-senbon",
+   "spot_song": "千本搗餅搗唄",
+   "place": "水間寺",
+   "prefecture": "大阪府",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "千本搗餅搗唄",
+     "artist": "",
+     "file": null
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "tokushima-awaodori",
+   "spot_song": "阿波踊り（よしこの節）",
+   "place": "徳島市中心部",
+   "prefecture": "徳島県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "tokushima-sekizoro",
+   "spot_song": "せきぞろ（節季候）",
+   "place": "徳島市",
+   "prefecture": "徳島県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "tokushima-mugiuchi",
+   "spot_song": "徳島麦打唄",
+   "place": "吉野川流域",
+   "prefecture": "徳島県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "tokushima-iya-konahiki",
+   "spot_song": "祖谷の粉ひき唄",
+   "place": "祖谷渓",
+   "prefecture": "徳島県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "tokushima-iya-jinku",
+   "spot_song": "祖谷甚句",
+   "place": "祖谷渓",
+   "prefecture": "徳島県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "tokushima-naruto-tairyo",
+   "spot_song": "鳴門大漁節",
+   "place": "鳴門の海",
+   "prefecture": "徳島県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "tokushima-naruto-umago",
+   "spot_song": "鳴門馬子唄ばやし",
+   "place": "鳴門市",
+   "prefecture": "徳島県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "wakayama-kushimoto",
+   "spot_song": "串本節",
+   "place": "串本町",
+   "prefecture": "和歌山県",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "串本節（クンビア）",
+     "artist": "民謡クルセイダーズ",
+     "file": "ytdl-wakayama/02_串本節⧸民謡クルセイダーズ.mp3"
+    },
+    {
+     "title": "串本節",
+     "artist": "美空ひばり",
+     "file": null
+    },
+    {
+     "title": "串本節",
+     "artist": "都はるみ",
+     "file": null
+    },
+    {
+     "title": "串本節（正調）",
+     "artist": "",
+     "file": null
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "wakayama-katsuura",
+   "spot_song": "勝浦節",
+   "place": "那智勝浦町",
+   "prefecture": "和歌山県",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "勝浦節",
+     "artist": "aki tenten（ten ten）",
+     "file": "ytdl-wakayama/05_かつうら節.mp3"
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "wakayama-mikan",
+   "spot_song": "みかん摘み唄",
+   "place": "有田",
+   "prefecture": "和歌山県",
+   "match": "partial",
+   "tracks": [
+    {
+     "title": "有田みかん摘み唄",
+     "artist": "",
+     "file": "ytdl-wakayama/03_有田みかん摘み唄（国村千鳥）.mp3"
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "wakayama-nachi-dengaku",
+   "spot_song": "那智の田楽",
+   "place": "熊野那智大社",
+   "prefecture": "和歌山県",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "那智の田楽",
+     "artist": "",
+     "file": null
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "wakayama-kouchi",
+   "spot_song": "河内祭の御舟行事",
+   "place": "古座川",
+   "prefecture": "和歌山県",
+   "match": "none",
+   "tracks": [],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "wakayama-okubo-jitsuki",
+   "spot_song": "大窪の地搗唄",
+   "place": "下津町大窪",
+   "prefecture": "和歌山県",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "大窪の地搗唄",
+     "artist": "",
+     "file": null
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  },
+  {
+   "spot_id": "wakayama-kumanogawa-ikada",
+   "spot_song": "熊野川筏節",
+   "place": "熊野川町",
+   "prefecture": "和歌山県",
+   "match": "exact",
+   "tracks": [
+    {
+     "title": "熊野川筏節",
+     "artist": "",
+     "file": null
+    }
+   ],
+   "source": "bonsai/zenkoku-seiha prefectures/<県>/songs.json（tracks）"
+  }
+ ]
+}

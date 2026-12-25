@@ -1,6 +1,6 @@
 /* navi-data.js — SPOTS データ契約（SPEC §4）
    最小契約: { song, place, muni, pref, lat, lng, acc:'area'|'geocoded', cat }
-   正本: bonsai/kaidou-minyou data/<県>.json（スポット・座標の修正は正本側でのみ行う・2026-12-25 統合）。
+   正本: 本repo data/<県>.json（スポット・座標の修正は正本側でのみ行う・2026-12-25 完全統合）。
    quest:1 = ミンヨウクエスト7曲（企画正本: minyou-projects/docs/udc2026/minyou-quest-7songs-20261225.md）。
    クエスト7曲のうち正本に未収録の5曲（おてもやん・安来節・ちゃっきり節・佐渡おけさ・江州音頭）は
    minyo-navi 側のスナップショット（出典: monument-spots-10.md・各県調査）。正本収録後に差し替え。 */
@@ -49,7 +49,7 @@ Navi.config.spots = [
   {song:"江州音頭", place:"彦根市・東近江市周辺", muni:"彦根市", pref:"滋賀県", lat:35.27, lng:136.26, acc:"area", cat:"音頭", quest:1}
 ];
 
-/* 街道ルート（正本: kaidou-minyou data/<県>.json routes・spot id 参照） */
+/* 街道ルート（正本: 本repo data/<県>.json routes・spot id 参照） */
 Navi.config.routes = [
   {id:"mie:sangu-kaido", name:"参宮街道（東海道〜伊勢）", note:"桑名宿から東海道を亀山へ、参宮街道を伊勢へ。参りの道そのものが唄の道。桑名の殿様→かんこ踊り→お木曳木遣→伊勢音頭→お蔭踊り。", spots:["mie-kuwana", "mie-kanko", "mie-okibiki", "mie-iseondo", "mie-okage"]},
   {id:"mie:iseji", name:"熊野古道・伊勢路と志摩", note:"志摩の人形芝居から、熊野古道伊勢路を尾鷲へ。和歌山版の熊野古道ルートと尾鷲・熊野川でつながる。", spots:["mie-anori", "mie-owase"]},

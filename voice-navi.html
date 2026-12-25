@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>迷っていいとも！ ― 街道民謡（kaidou-minyou）の音声ナビ</title>
+<style>
+  :root{
+    --bg:#02120a; --panel:#062b13; --line:#14532d; --line-bright:#22c55e;
+    --glow:#4ade80; --phosphor:#7dff9e; --text:#d9fbe3; --muted:#8fce9f; --dim:#5c9a6c;
+    --amber:#fbbf24; --amber-dim:#92600a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(120% 60% at 50% -10%, #0a3d1c 0%, var(--bg) 55%), var(--bg);
+    color:var(--text);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px 18px;gap:14px;
+  }
+  h1{margin:0;font-size:30px;letter-spacing:.08em;font-weight:800;color:var(--phosphor);
+    text-shadow:0 0 12px rgba(74,222,128,.55);}
+  .concept{margin:0;font-size:13.5px;line-height:1.7;color:var(--text);max-width:340px;}
+  #mainBtn{
+    appearance:none;width:min(78vw,300px);height:min(78vw,300px);border-radius:50%;
+    border:3px solid var(--line-bright);background:#0a3d1c;color:var(--phosphor);
+    font:inherit;font-size:26px;font-weight:800;letter-spacing:.06em;cursor:pointer;
+    box-shadow:0 0 30px rgba(34,197,94,.35), inset 0 0 40px rgba(0,0,0,.45);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  }
+  #mainBtn:active{background:#0f5527;}
+  #mainBtn .sub{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em;}
+  #mainBtn.running{border-color:var(--amber-dim);background:#2a1a02;color:var(--amber);
+    box-shadow:0 0 30px rgba(251,191,36,.25), inset 0 0 40px rgba(0,0,0,.45);}
+  #mainBtn.running .sub{color:#d8b25c;}
+  #status{margin:0;font-size:14.5px;line-height:1.6;color:var(--text);max-width:360px;min-height:1.6em;}
+  #status strong{color:var(--phosphor);}
+  .hint{margin:0;font-size:11.5px;color:var(--dim);line-height:1.7;max-width:340px;}
+  footer{font-size:10px;color:var(--dim);line-height:1.6;max-width:360px;}
+  footer a{color:var(--muted);}
+</style>
+</head>
+<body>
+
+  <h1>迷っていいとも！</h1>
+  <p class="concept">レーダーは不要。奈良の街道を歩いて、画面を見ずに、音だけで民謡スポットにたどり着くナビ。</p>
+
+  <button type="button" id="mainBtn">ナビ開始<span class="sub">押すと音声案内が始まります</span></button>
+
+  <p id="status" role="status">ボタンを押すと、GPSで現在地を取り、いちばん近い民謡スポットを音声で案内します。</p>
+
+  <p class="hint">音声コマンド（対応ブラウザのみ）：「つぎ」＝次のスポットへ／「もういちど」＝案内を繰り返す／「とめて」＝終了。対応していない環境でも、ピング音と自動の音声案内だけで歩けます。イヤホン推奨。</p>
+
+  <footer>
+    情報源は GPS です。位置が変わるたびに最寄りスポットと距離を再計算し、接近（500m／200m）と到着を自動で読み上げます。画面を見る必要はありません。データ出典：bonsai/kaidou-minyou の data/*.json（奈良8スポット既定・全36スポット、座標の大半は市町村レベルの概略で要検証）。
+  </footer>
+
+<script>
+"use strict";
+
+/* ===== スポットデータ（kaidou-minyou 現行36件。旧GUI版と同一） ===== */
+var SPOTS = [
+  {"id": "nara-otaue", "song": "御田植歌", "reading": "おたうえうた", "place": "春日大社", "muni": "奈良市", "pref": "奈良県", "lat": 34.6813, "lng": 135.8485, "acc": "area", "cat": "神事歌", "kaidou": "奈良街道（上街道）", "radius": 300, "note": "春日神社の御田植祭に歌われる田植歌。『日本民謡大観』収録。", "track": "御田植歌", "trackFile": true},
+  {"id": "nara-asafu", "song": "麻布晒し唄", "reading": "あさふさらしうた", "place": "柳生", "muni": "奈良市柳生町", "pref": "奈良県", "lat": 34.7319, "lng": 135.9028, "acc": "area", "cat": "労働歌", "kaidou": "柳生街道", "radius": 400, "note": "柳生村の唄として『民謡大観』の奈良リストに収録。麻布を晒す作業の歌。", "track": "麻布晒し唄", "trackFile": false},
+  {"id": "nara-okage", "song": "お蔭踊", "reading": "おかげおどり", "place": "柳生", "muni": "奈良市柳生町", "pref": "奈良県", "lat": 34.7319, "lng": 135.9028, "acc": "area", "cat": "踊り", "kaidou": "柳生街道", "radius": 400, "note": "柳生村の唄として『民謡大観』の奈良リストに収録。", "track": "お蔭踊", "trackFile": true},
+  {"id": "nara-miwa-somen", "song": "三輪素麺掛け唄", "reading": "みわそうめんかけうた", "place": "三輪", "muni": "桜井市", "pref": "奈良県", "lat": 34.5258, "lng": 135.848, "acc": "geocoded", "cat": "労働歌", "kaidou": "山の辺の道", "radius": 400, "note": "三輪そうめん作りの作業唄。大神神社の門前町。", "track": "三輪素麺掛け唄", "trackFile": false},
+  {"id": "nara-kingyo", "song": "金魚音頭", "reading": "きんぎょおんど", "place": "大和郡山", "muni": "大和郡山市", "pref": "奈良県", "lat": 34.6451, "lng": 135.7667, "acc": "geocoded", "cat": "盆踊り", "kaidou": "郡山城下", "radius": 400, "note": "金魚の養殖で知られる大和郡山の盆踊り。金魚踊りとも。", "track": "金魚音頭", "trackFile": true},
+  {"id": "nara-yoshino-kobiki", "song": "吉野木挽唄", "reading": "よしのこびきうた", "place": "吉野", "muni": "吉野郡吉野町", "pref": "奈良県", "lat": 34.4221, "lng": 135.9374, "acc": "geocoded", "cat": "労働歌", "kaidou": "吉野路", "radius": 500, "note": "吉野の林業・木挽きの労働歌。", "track": "吉野木挽唄", "trackFile": true},
+  {"id": "nara-yoshino-ikada", "song": "吉野筏流し歌", "reading": "よしのいかだながしうた", "place": "吉野川", "muni": "吉野郡吉野町", "pref": "奈良県", "lat": 34.4221, "lng": 135.9374, "acc": "geocoded", "cat": "労働歌", "kaidou": "吉野路", "radius": 500, "note": "吉野川の筏流しの労働歌。木材を川で運んだ時代の歌。", "track": null, "trackFile": false},
+  {"id": "nara-chabatake", "song": "茶摘み唄", "reading": "ちゃつみうた", "place": "大和高原（都祁）", "muni": "奈良市都祁", "pref": "奈良県", "lat": 34.6056, "lng": 135.9547, "acc": "area", "cat": "労働歌", "kaidou": "伊勢街道", "radius": 500, "note": "大和高原のお茶摘みの歌。", "track": "茶摘み唄", "trackFile": true},
+  {"id": "wakayama-kushimoto", "song": "串本節", "reading": "くしもとぶし", "place": "串本町", "muni": "東牟婁郡串本町", "pref": "和歌山県", "lat": 33.4858, "lng": 135.7869, "acc": "area", "cat": "民謡", "kaidou": "熊野古道", "radius": 500, "note": "和歌山民謡の中心曲。Spotify「和歌山民謡 総覧」11曲の大半が串本節の異唱（民謡クルセイダーズ、美空ひばり、都はるみ ほか）。", "track": "串本節（クンビア）", "trackFile": true},
+  {"id": "wakayama-katsuura", "song": "勝浦節", "reading": "かつうらぶし", "place": "那智勝浦町", "muni": "東牟婁郡那智勝浦町", "pref": "和歌山県", "lat": 33.6259, "lng": 135.9411, "acc": "area", "cat": "民謡", "kaidou": "熊野古道", "radius": 500, "note": "aki tenten（高橋亜紀、トロントの民謡ユニット ten ten）の勝浦節動画が検証済み。勝浦節は aki tenten の動画がなければ見つからなかった曲。", "track": "勝浦節", "trackFile": true},
+  {"id": "wakayama-mikan", "song": "みかん摘み唄", "reading": "みかんつみうた", "place": "有田", "muni": "有田市", "pref": "和歌山県", "lat": 34.0831, "lng": 135.1276, "acc": "area", "cat": "労働歌", "kaidou": "紀伊路", "radius": 500, "note": "有田みかん摘み唄。県立アーカイブに歌詞ページあり（「沖の暗いのに白帆が見える／あれは紀の国みかん船」）。ユーザーが今まさに下津でみかんを摘んでいる唄。場所は唄の本拠・有田に置く。", "track": "有田みかん摘み唄", "trackFile": true},
+  {"id": "wakayama-nachi-dengaku", "song": "那智の田楽", "reading": "なちのでんがく", "place": "熊野那智大社", "muni": "東牟婁郡那智勝浦町", "pref": "和歌山県", "lat": 33.6259, "lng": 135.9411, "acc": "area", "cat": "祭り・芸能", "kaidou": "熊野古道", "radius": 500, "note": "那智の田楽・那智の扇祭りに関わる場所。座標は町レベルの概略（大社ピンポイントは未取得）。出典：和歌山県文化財目録。", "track": "那智の田楽", "trackFile": false},
+  {"id": "wakayama-kouchi", "song": "河内祭の御舟行事", "reading": "こうちまつりのおふねぎょうじ", "place": "古座川", "muni": "東牟婁郡古座川町", "pref": "和歌山県", "lat": 33.5317, "lng": 135.8146, "acc": "area", "cat": "祭り", "kaidou": "熊野古道", "radius": 500, "note": "河内祭の御舟行事が伝承される古座川流域。座標は町レベルの概略。出典：和歌山県文化財目録。", "track": null, "trackFile": false},
+  {"id": "wakayama-okubo-jitsuki", "song": "大窪の地搗唄", "reading": "おおくぼのじつきうた", "place": "下津町大窪", "muni": "海南市下津町大窪", "adr": "和歌山県海南市下津町大窪（大窪集会場）", "pref": "和歌山県", "lat": 34.112987, "lng": 135.207681, "acc": "area", "cat": "民謡", "kaidou": "紀伊路", "radius": 500, "note": "実在確認済み（県文化情報アーカイブ専用ページ、県民謡連合会CD「紀州民謡」収録）。代表地点は大窪集会場（集会所/バス停、NAVITIME POI 00576296）。", "track": "大窪の地搗唄", "trackFile": false},
+  {"id": "wakayama-kumanogawa-ikada", "song": "熊野川筏節", "reading": "くまのがわいかだぶし", "place": "熊野川町", "muni": "新宮市熊野川町", "pref": "和歌山県", "lat": 33.83, "lng": 135.97, "acc": "area", "cat": "民謡", "kaidou": "熊野古道", "radius": 500, "note": "実在確認済み（県文化情報アーカイブ、県民謡連合会CD収録）。座標は町レベル概略・要検証。", "track": "熊野川筏節", "trackFile": false},
+  {"id": "osaka-kawachi", "song": "河内音頭", "reading": "かわちおんど", "place": "常光寺", "muni": "八尾市", "pref": "大阪府", "lat": 34.617, "lng": 135.6, "acc": "area", "cat": "盆踊り", "kaidou": "河内の音頭系譜", "radius": 500, "note": "実在確認済み（八尾市公式サイト、Wikipedia「河内音頭」）。江州音頭（滋賀・八日市発祥）の全盛期を経て大阪で独自に発展した音頭で、元節は交野節とされる。", "track": "河内音頭", "trackFile": false},
+  {"id": "osaka-katano", "song": "交野節", "reading": "かたのぶし", "place": "交野市星田・私市", "muni": "交野市", "pref": "大阪府", "lat": 34.788, "lng": 135.676, "acc": "area", "cat": "盆踊り", "kaidou": "京街道・淀川", "radius": 500, "note": "実在確認済み（枚方市公式の指定調書、2023年に記録作成等の措置を講ずべき無形の民俗文化財として選択。保護団体：交野ヶ原交野節・おどり保存会ほか）。", "track": "交野節", "trackFile": false},
+  {"id": "osaka-sumiyoshi", "song": "住吉踊り", "reading": "すみよしおどり", "place": "住吉大社", "muni": "大阪市住吉区", "pref": "大阪府", "lat": 34.612, "lng": 135.493, "acc": "area", "cat": "祭り・芸能", "kaidou": "紀州街道・泉州", "radius": 500, "note": "実在確認済み（『日本民謡大観』目次、昭和館デジタルアーカイブ）。", "track": "住吉踊り", "trackFile": false},
+  {"id": "osaka-horie", "song": "大阪盆踊歌（堀江盆踊唄）", "reading": "おおさかぼんおどりうた", "place": "堀江", "muni": "大阪市西区", "pref": "大阪府", "lat": 34.672, "lng": 135.487, "acc": "area", "cat": "盆踊り", "kaidou": "京街道・淀川", "radius": 500, "note": "実在確認済み（『日本民謡大観』目次、昭和館デジタルアーカイブ）。", "track": null, "trackFile": false},
+  {"id": "osaka-sanjikkoku", "song": "淀川三十石船唄", "reading": "よどがわさんじっこくふねうた", "place": "枚方・淀川", "muni": "枚方市", "pref": "大阪府", "lat": 34.815, "lng": 135.651, "acc": "area", "cat": "舟歌", "kaidou": "京街道・淀川", "radius": 500, "note": "実在確認済み（『日本民謡大観』目次、昭和館デジタルアーカイブ）。", "track": "淀川三十石船唄", "trackFile": false},
+  {"id": "osaka-danjiri", "song": "地車囃子（だんじり囃子）", "reading": "だんじりばやし", "place": "岸和田城下", "muni": "岸和田市", "pref": "大阪府", "lat": 34.46, "lng": 135.371, "acc": "area", "cat": "祭り", "kaidou": "紀州街道・泉州", "radius": 500, "note": "実在確認済み（Wikipedia「地車囃子」、岸和田だんじり祭は1703年起源と伝わる）。", "track": "地車囃子（だんじり囃子）", "trackFile": false},
+  {"id": "osaka-senbon", "song": "千本搗餅搗唄", "reading": "せんぼんつきもちつきうた", "place": "水間寺", "muni": "貝塚市", "pref": "大阪府", "lat": 34.405, "lng": 135.385, "acc": "area", "cat": "労働歌", "kaidou": "紀州街道・泉州", "radius": 500, "note": "実在確認済み（『日本民謡大観』目次、昭和館デジタルアーカイブ）。", "track": "千本搗餅搗唄", "trackFile": false},
+  {"id": "tokushima-awaodori", "song": "阿波踊り（よしこの節）", "reading": "あわおどり", "place": "徳島市中心部", "muni": "徳島市", "pref": "徳島県", "lat": 34.07, "lng": 134.555, "acc": "area", "cat": "盆踊り・祭り", "kaidou": "阿波の玄関口・吉野川下流", "radius": 500, "note": "実在確認済み（キングレコード『四国民謡のすべて』収録「阿波踊り（よしこの節）」、徳島県の代表民謡）。", "track": null, "trackFile": false},
+  {"id": "tokushima-sekizoro", "song": "せきぞろ（節季候）", "reading": "せきぞろ", "place": "徳島市", "muni": "徳島市", "pref": "徳島県", "lat": 34.066, "lng": 134.56, "acc": "area", "cat": "民謡", "kaidou": "阿波の玄関口・吉野川下流", "radius": 500, "note": "実在確認済み（『四国民謡のすべて』収録、徳島の民謡紹介記事）。", "track": null, "trackFile": false},
+  {"id": "tokushima-mugiuchi", "song": "徳島麦打唄", "reading": "とくしまむぎうちうた", "place": "吉野川流域", "muni": "吉野川市", "pref": "徳島県", "lat": 34.066, "lng": 134.358, "acc": "area", "cat": "労働歌", "kaidou": "阿波の玄関口・吉野川下流", "radius": 500, "note": "実在確認済み（『四国民謡のすべて』収録「徳島麦打唄」、NDLレファレンス記録に「徳島麦打ち唄（阿波麦打ち唄）」）。座標は流域の概略。", "track": null, "trackFile": false},
+  {"id": "tokushima-iya-konahiki", "song": "祖谷の粉ひき唄", "reading": "いやのこなひきうた", "place": "祖谷渓", "muni": "三好市", "pref": "徳島県", "lat": 33.935, "lng": 133.835, "acc": "area", "cat": "労働歌", "kaidou": "祖谷路", "radius": 500, "note": "実在確認済み（『四国民謡のすべて』収録、国立国会図書館『決定盤 日本の民謡 中国四国編』にも収録）。", "track": null, "trackFile": false},
+  {"id": "tokushima-iya-jinku", "song": "祖谷甚句", "reading": "いやじんく", "place": "祖谷渓", "muni": "三好市", "pref": "徳島県", "lat": 33.94, "lng": 133.84, "acc": "area", "cat": "民謡", "kaidou": "祖谷路", "radius": 500, "note": "実在確認済み（『四国民謡のすべて』収録、NDLレファレンス記録）。", "track": null, "trackFile": false},
+  {"id": "tokushima-naruto-tairyo", "song": "鳴門大漁節", "reading": "なるとたいりょうぶし", "place": "鳴門の海", "muni": "鳴門市", "pref": "徳島県", "lat": 34.173, "lng": 134.609, "acc": "area", "cat": "民謡", "kaidou": "阿波の玄関口・吉野川下流", "radius": 500, "note": "実在確認済み（Wikipedia「民謡」徳島県リスト、鳴門市観光情報「タビイコ」の民謡一覧）。", "track": null, "trackFile": false},
+  {"id": "tokushima-naruto-umago", "song": "鳴門馬子唄ばやし", "reading": "なるとうまごうたばやし", "place": "鳴門市", "muni": "鳴門市", "pref": "徳島県", "lat": 34.168, "lng": 134.615, "acc": "area", "cat": "民謡", "kaidou": "阿波の玄関口・吉野川下流", "radius": 500, "note": "実在確認済み（Wikipedia「民謡」徳島県リスト、鳴門市観光情報「タビイコ」の民謡一覧）。", "track": null, "trackFile": false},
+  {"id": "mie-iseondo", "song": "伊勢音頭", "reading": "いせおんど", "place": "古市・川崎", "muni": "伊勢市", "pref": "三重県", "lat": 34.487, "lng": 136.709, "acc": "area", "cat": "民謡", "kaidou": "参宮街道（東海道〜伊勢）", "radius": 500, "note": "実在確認済み（コトバンク『日本大百科全書』ほか、キングレコード『日本の民謡 東海・北陸編』収録）。", "track": null, "trackFile": false},
+  {"id": "mie-okibiki", "song": "お木曳木遣", "reading": "おきびききやり", "place": "中島町・古市", "muni": "伊勢市", "pref": "三重県", "lat": 34.49, "lng": 136.715, "acc": "area", "cat": "神事歌", "kaidou": "参宮街道（東海道〜伊勢）", "radius": 500, "note": "実在確認済み（Wikipedia「松前木遣」に伊勢神宮のお木曳木遣の歌詞・伝承が詳述）。", "track": null, "trackFile": false},
+  {"id": "mie-okage", "song": "お蔭踊り", "reading": "おかげおどり", "place": "宇治・おはらい町", "muni": "伊勢市", "pref": "三重県", "lat": 34.455, "lng": 136.728, "acc": "area", "cat": "盆踊り", "kaidou": "参宮街道（東海道〜伊勢）", "radius": 500, "note": "実在確認済み（KAKEN研究課題「江戸時代後期の砂持・流行踊りと庶民意識に関する研究」、尼崎市立図書館だより『尼崎市史』引用）。発生は参りの沿道各地に広がった現象で、ここでは目的地・伊勢に置く。", "track": null, "trackFile": false},
+  {"id": "mie-owase", "song": "尾鷲節", "reading": "おわせぶし", "place": "尾鷲市街", "muni": "尾鷲市", "pref": "三重県", "lat": 34.07, "lng": 136.191, "acc": "area", "cat": "民謡", "kaidou": "熊野古道・伊勢路と志摩", "radius": 500, "note": "実在確認済み（キングレコード『日本の民謡 東海・北陸編』収録、郷土芸能情報に尾鷲節保存会・歌碑の記載）。", "track": null, "trackFile": false},
+  {"id": "mie-kuwana", "song": "桑名の殿様", "reading": "くわなのとのさま", "place": "桑名宿", "muni": "桑名市", "pref": "三重県", "lat": 35.062, "lng": 136.684, "acc": "area", "cat": "民謡", "kaidou": "参宮街道（東海道〜伊勢）", "radius": 500, "note": "実在確認済み（Wikipedia「民謡」三重県リスト、日本コロムビア『日本の民謡 名撰集』収録、Wikipedia「松前木遣」に桑名の殿さんの由来）。", "track": null, "trackFile": false},
+  {"id": "mie-kanko", "song": "かんこ踊り（羯鼓踊）", "reading": "かんこおどり", "place": "池山（野登寺）", "muni": "亀山市", "pref": "三重県", "lat": 34.88, "lng": 136.4, "acc": "area", "cat": "祭り・芸能", "kaidou": "参宮街道（東海道〜伊勢）", "radius": 500, "note": "実在確認済み（三重県の郷土芸能情報：池山の羯鼓踊、保存会・文化財指定の記載）。座標は亀山市北西部の概略。", "track": null, "trackFile": false},
+  {"id": "mie-anori", "song": "安乗の人形芝居", "reading": "あのりのにんぎょうしばい", "place": "安乗", "muni": "志摩市", "pref": "三重県", "lat": 34.357, "lng": 136.905, "acc": "area", "cat": "芝居・芸能", "kaidou": "熊野古道・伊勢路と志摩", "radius": 500, "note": "実在確認済み（三重県の郷土芸能情報に「安乗の人形芝居」として掲載）。", "track": null, "trackFile": false}
+];
+
+var DEMO_POSITIONS = {
+  "奈良県":   { lat: 34.6806, lng: 135.8198, label: "奈良県奈良市・JR奈良駅付近（デモ位置）" },
+  "和歌山県": { lat: 34.1285, lng: 135.1622, label: "和歌山県海南市下津（デモ位置）" },
+  "大阪府":   { lat: 34.7024, lng: 135.4959, label: "大阪府大阪市・大阪駅付近（デモ位置）" },
+  "徳島県":   { lat: 34.0741, lng: 134.5516, label: "徳島県徳島市・徳島駅付近（デモ位置）" },
+  "三重県":   { lat: 34.4913, lng: 136.7024, label: "三重県伊勢市・伊勢市駅付近（デモ位置）" }
+};
+
+var PREF_DEFAULT = "奈良県"; /* 既定は奈良の民謡データ */
+var DIRS16 = ["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
+
+function toRad(d){ return d * Math.PI / 180; }
+function haversineKm(lat1, lng1, lat2, lng2){
+  var R = 6371;
+  var dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+  var a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+          Math.sin(dLng/2) * Math.sin(dLng/2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+function bearingDeg(lat1, lng1, lat2, lng2){
+  var y = Math.sin(toRad(lng2 - lng1)) * Math.cos(toRad(lat2));
+  var x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+          Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lng2 - lng1));
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+function dirName(deg){ return DIRS16[Math.round(deg / 22.5) % 16]; }
+function fmtDist(km){
+  if (km < 1) return Math.round(km * 1000) + " m";
+  if (km < 10) return km.toFixed(1) + " km";
+  return Math.round(km) + " km";
+}
+function distSpeech(km){
+  if (km < 1) return "約" + Math.round(km * 1000 / 10) * 10 + "メートル";
+  return "約" + (Math.round(km * 10) / 10) + "キロメートル";
+}
+function songName(c){ return c.track || c.song; }
+
+/* ================= 状態 ================= */
+var nav = {
+  running: false,
+  pos: null, isDemo: true, gotRealGps: false,
+  computed: [],            /* 奈良のスポットを近い順に計算したもの */
+  targetId: null,          /* 現在の案内対象スポット id */
+  visited: {},             /* 到着済みスポット id */
+  flags: {},               /* 対象ごとの節目フラグ {said500, said200} */
+  ctx: null, pingTimer: null, watchId: null,
+  heading: null, wakeLock: null,
+  recog: null, recogOn: false, recogWanted: false,
+  speakUntil: 0,           /* 読み上げ直後の誤認識ガード */
+  nextAnnounceTimer: null
+};
+
+function computeAll(){
+  if (!nav.pos) { nav.computed = []; return; }
+  nav.computed = SPOTS.filter(function(s){ return s.pref === PREF_DEFAULT; }).map(function(s){
+    return { id:s.id, song:s.song, place:s.place, muni:s.muni, pref:s.pref,
+             lat:s.lat, lng:s.lng, radius:s.radius, track:s.track,
+             dist: haversineKm(nav.pos.lat, nav.pos.lng, s.lat, s.lng),
+             bearing: bearingDeg(nav.pos.lat, nav.pos.lng, s.lat, s.lng) };
+  });
+  nav.computed.sort(function(a, b){ return a.dist - b.dist; });
+}
+function findSpot(id){
+  for (var i = 0; i < nav.computed.length; i++) if (nav.computed[i].id === id) return nav.computed[i];
+  return null;
+}
+function currentTarget(){ return nav.targetId ? findSpot(nav.targetId) : null; }
+function nearestUnvisited(){
+  for (var i = 0; i < nav.computed.length; i++) if (!nav.visited[nav.computed[i].id]) return nav.computed[i];
+  return null;
+}
+function setTarget(id){
+  nav.targetId = id;
+  nav.flags = { said500:false, said200:false };
+}
+
+/* ================= 音声合成（読み上げ） ================= */
+function speak(text, onDone){
+  if (!("speechSynthesis" in window)){ if (onDone) onDone(); return; }
+  stopRecog(); /* 自分の読み上げをマイクが拾わないように */
+  try {
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP";
+    u.rate = 1.05;
+    u.onend = u.onerror = function(){
+      nav.speakUntil = Date.now() + 600;
+      if (nav.running && nav.recogWanted) startRecog();
+      if (onDone) onDone();
+    };
+    speechSynthesis.speak(u);
+  } catch(e){ if (onDone) onDone(); }
+}
+function announceTarget(c, prefix){
+  if (!c) return;
+  speak((prefix || "") + c.place + "の「" + songName(c) + "」まで、" + distSpeech(c.dist) +
+        "です。方角は" + dirName(c.bearing) + "のほうです。");
+  setStatus(c);
+}
+function setStatus(c){
+  var el = document.getElementById("status");
+  if (!nav.running){ return; }
+  if (!c){
+    el.innerHTML = "<strong>案内中</strong> ― 対象スポットを探しています…";
+    return;
+  }
+  el.innerHTML = "<strong>案内中</strong> ― 「" + songName(c) + "」（" + c.place + "）まで " +
+                 fmtDist(c.dist) + " ・ " + dirName(c.bearing) +
+                 (nav.isDemo ? " ／ デモ位置" : "");
+}
+
+/* ================= GPS が inform する =================
+   情報源は GPS。watchPosition の位置更新がトリガーになり、
+   そのたびに最寄りスポットと距離を再計算して、節目（500m／200m／到着）を
+   自動で読み上げる。ユーザーの画面操作は要らない。 */
+function onPosition(lat, lng, isDemo){
+  var firstReal = !isDemo && !nav.gotRealGps;
+  nav.pos = { lat: lat, lng: lng };
+  nav.isDemo = isDemo;
+  if (!isDemo) nav.gotRealGps = true;
+  computeAll();
+
+  if (!nav.targetId){
+    var n0 = nearestUnvisited();
+    if (n0) setTarget(n0.id);
+  }
+  var c = currentTarget();
+  if (!c){ setStatus(null); return; }
+
+  if (firstReal){
+    speak("現在地を取得しました。いちばん近いのは、" + c.place + "の「" + songName(c) + "」まで、" +
+          distSpeech(c.dist) + "です。");
+  }
+  checkMilestones(c);
+  setStatus(c);
+}
+function checkMilestones(c){
+  var distM = c.dist * 1000;
+  var arriveM = Math.max(c.radius || 300, 30);
+  if (distM <= arriveM){
+    /* 到着 */
+    nav.visited[c.id] = true;
+    chime();
+    speak(c.place + "に着きました。曲は「" + songName(c) + "」です。");
+    var next = nearestUnvisited();
+    if (next){
+      setTarget(next.id);
+      if (nav.nextAnnounceTimer) clearTimeout(nav.nextAnnounceTimer);
+      nav.nextAnnounceTimer = setTimeout(function(){
+        if (nav.running) announceTarget(currentTarget(), "つぎは、");
+      }, 7000);
+    } else {
+      nav.targetId = null;
+      if (nav.nextAnnounceTimer) clearTimeout(nav.nextAnnounceTimer);
+      nav.nextAnnounceTimer = setTimeout(function(){
+        if (nav.running) speak(PREF_DEFAULT + "のスポットは以上です。おつかれさまでした。ボタンを押すと終了します。");
+      }, 7000);
+      setStatus(null);
+      document.getElementById("status").innerHTML = "<strong>全スポット到着済み</strong> ― おつかれさまでした。";
+    }
+    return;
+  }
+  if (distM <= 200 && !nav.flags.said200){
+    nav.flags.said200 = true;
+    speak("「" + songName(c) + "」まで、あと約200メートルです。");
+  } else if (distM <= 500 && !nav.flags.said500){
+    nav.flags.said500 = true;
+    speak("「" + songName(c) + "」まで、あと約500メートルです。");
+  }
+}
+
+/* ================= ピング音 =================
+   距離 → 間隔と音程：近いほど速く・高く。
+     間隔(ms) = clamp(140 + 距離m × 0.85, 140, 2000)
+     音程(Hz) = 520 + 980 × (1 - min(距離m, 2000) / 2000)
+   方角 → ステレオパン：pan = sin(相対方位角)。 */
+function pingParams(distM){
+  return {
+    interval: Math.max(140, Math.min(2000, 140 + distM * 0.85)),
+    freq: 520 + 980 * (1 - Math.min(distM, 2000) / 2000)
+  };
+}
+function playPing(freq, pan){
+  if (!nav.ctx) return;
+  var t = nav.ctx.currentTime;
+  var osc = nav.ctx.createOscillator();
+  osc.type = "sine"; osc.frequency.value = freq;
+  var g = nav.ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.5, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+  if (nav.ctx.createStereoPanner){
+    var p = nav.ctx.createStereoPanner();
+    p.pan.value = Math.max(-1, Math.min(1, pan));
+    osc.connect(g); g.connect(p); p.connect(nav.ctx.destination);
+  } else {
+    osc.connect(g); g.connect(nav.ctx.destination);
+  }
+  osc.start(t); osc.stop(t + 0.32);
+}
+function chime(){
+  if (!nav.ctx) return;
+  var t0 = nav.ctx.currentTime;
+  [880, 1108.7, 1318.5].forEach(function(f, i){
+    var t = t0 + i * 0.16;
+    var osc = nav.ctx.createOscillator();
+    osc.type = "sine"; osc.frequency.value = f;
+    var g = nav.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.4, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    osc.connect(g); g.connect(nav.ctx.destination);
+    osc.start(t); osc.stop(t + 0.55);
+  });
+}
+function pingTick(){
+  if (!nav.running) return;
+  computeAll();
+  var c = currentTarget();
+  if (!c){ nav.pingTimer = setTimeout(pingTick, 1000); return; }
+  var distM = c.dist * 1000;
+  var rel = c.bearing - (nav.heading != null ? nav.heading : 0);
+  var pan = Math.sin(toRad(rel));
+  var prm = pingParams(distM);
+  playPing(prm.freq, pan);
+  setStatus(c);
+  nav.pingTimer = setTimeout(pingTick, prm.interval);
+}
+
+/* ================= 音声コマンド ================= */
+function startRecog(){
+  if (!nav.recog || nav.recogOn) return;
+  try { nav.recog.start(); nav.recogOn = true; } catch(e){}
+}
+function stopRecog(){
+  if (!nav.recog || !nav.recogOn) return;
+  try { nav.recog.stop(); } catch(e){}
+  nav.recogOn = false;
+}
+function setupRecog(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){ nav.recogWanted = false; return; }
+  var r = new SR();
+  r.lang = "ja-JP";
+  r.continuous = true;
+  r.interimResults = false;
+  r.onresult = function(ev){
+    if (Date.now() < nav.speakUntil) return; /* 読み上げ直後の残響を拾わない */
+    var txt = "";
+    for (var i = ev.resultIndex; i < ev.results.length; i++){
+      if (ev.results[i].isFinal) txt += ev.results[i][0].transcript;
+    }
+    handleCommand(txt.replace(/[\s、。！!？?]/g, ""));
+  };
+  r.onend = function(){
+    nav.recogOn = false;
+    if (nav.running && nav.recogWanted && Date.now() >= nav.speakUntil){
+      setTimeout(function(){ if (nav.running && nav.recogWanted) startRecog(); }, 350);
+    }
+  };
+  r.onerror = function(ev){
+    if (ev.error === "not-allowed" || ev.error === "service-not-allowed"){
+      nav.recogWanted = false; /* 許可が無い環境では音声コマンドなしで成立させる */
+    }
+  };
+  nav.recog = r;
+  nav.recogWanted = true;
+}
+function handleCommand(txt){
+  if (!txt || !nav.running) return;
+  if (/とめて|止めて|おわり|終了|ストップ/.test(txt)){
+    speak("ナビを終了します。おつかれさまでした。", function(){ stopNav(); });
+    nav.running = false; /* 二重実行防止（stopNav は speak 完了後） */
+    teardownSensors();
+    return;
+  }
+  if (/つぎ|次/.test(txt)){
+    var c = currentTarget();
+    if (c) nav.visited[c.id] = true; /* 今の対象を飛ばす */
+    var n = nearestUnvisited();
+    if (n){ setTarget(n.id); announceTarget(n, "つぎは、"); }
+    else speak("ほかに案内できるスポットはありません。");
+    return;
+  }
+  if (/もういちど|もう一度|くりかえし|繰り返し/.test(txt)){
+    announceTarget(currentTarget(), "もういちど。");
+    return;
+  }
+}
+
+/* ================= センサー類 ================= */
+function onOrientation(e){
+  var h = null;
+  if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;
+  else if (typeof e.alpha === "number") h = (360 - e.alpha) % 360;
+  if (h != null) nav.heading = h;
+}
+function listenOrientation(){
+  window.addEventListener("deviceorientation", onOrientation, true);
+}
+function setupOrientation(){
+  if (typeof DeviceOrientationEvent !== "undefined" &&
+      typeof DeviceOrientationEvent.requestPermission === "function"){
+    DeviceOrientationEvent.requestPermission().then(function(r){
+      if (r === "granted") listenOrientation();
+    }).catch(function(){});
+  } else {
+    listenOrientation();
+  }
+}
+function requestWakeLock(){
+  if (navigator.wakeLock && navigator.wakeLock.request){
+    navigator.wakeLock.request("screen").then(function(wl){ nav.wakeLock = wl; }).catch(function(){});
+  }
+}
+function startGps(){
+  var demo = DEMO_POSITIONS[PREF_DEFAULT];
+  if (!("geolocation" in navigator)){
+    onPosition(demo.lat, demo.lng, true);
+    return;
+  }
+  /* まずデモ位置で案内を始め、実GPSが取れたら切り替える */
+  onPosition(demo.lat, demo.lng, true);
+  navigator.geolocation.getCurrentPosition(
+    function(p){ onPosition(p.coords.latitude, p.coords.longitude, false); },
+    function(){},
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+  );
+  nav.watchId = navigator.geolocation.watchPosition(
+    function(p){ onPosition(p.coords.latitude, p.coords.longitude, false); },
+    function(){},
+    { enableHighAccuracy: true, maximumAge: 5000 }
+  );
+}
+function teardownSensors(){
+  if (nav.watchId != null && "geolocation" in navigator){
+    navigator.geolocation.clearWatch(nav.watchId);
+    nav.watchId = null;
+  }
+  window.removeEventListener("deviceorientation", onOrientation, true);
+  if (nav.wakeLock){ try { nav.wakeLock.release(); } catch(e){} nav.wakeLock = null; }
+  if (nav.pingTimer){ clearTimeout(nav.pingTimer); nav.pingTimer = null; }
+  if (nav.nextAnnounceTimer){ clearTimeout(nav.nextAnnounceTimer); nav.nextAnnounceTimer = null; }
+  stopRecog();
+}
+
+/* ================= 開始／終了 ================= */
+function startNav(){
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC){
+    document.getElementById("status").textContent = "この端末では音声（Web Audio）が使えません。";
+    return;
+  }
+  if (!nav.ctx) nav.ctx = new AC();
+  if (nav.ctx.state === "suspended") nav.ctx.resume();
+
+  nav.running = true;
+  nav.visited = {};
+  nav.targetId = null;
+  nav.flags = { said500:false, said200:false };
+  nav.gotRealGps = false;
+
+  var btn = document.getElementById("mainBtn");
+  btn.classList.add("running");
+  btn.innerHTML = "とめる<span class=\"sub\">音声コマンド「とめて」でも終了できます</span>";
+
+  requestWakeLock();
+  setupOrientation();
+  setupRecog();
+  startGps(); /* デモ位置で即 computeAll される */
+
+  var c = currentTarget();
+  if (c){
+    speak("音声ナビを開始します。いちばん近いのは、" + c.place + "の「" + songName(c) + "」まで、" +
+          distSpeech(c.dist) + "です。ピング音が速く、高くなるほど近づいています。");
+    setStatus(c);
+  }
+  if (nav.recogWanted) setTimeout(function(){ if (nav.running) startRecog(); }, 2500);
+  pingTick();
+}
+function stopNav(){
+  nav.running = false;
+  teardownSensors();
+  if ("speechSynthesis" in window){ try { speechSynthesis.cancel(); } catch(e){} }
+  var btn = document.getElementById("mainBtn");
+  btn.classList.remove("running");
+  btn.innerHTML = "ナビ開始<span class=\"sub\">押すと音声案内が始まります</span>";
+  document.getElementById("status").textContent = "ナビを終了しました。おつかれさまでした。";
+}
+document.getElementById("mainBtn").addEventListener("click", function(){
+  if (nav.running) stopNav(); else startNav();
+});
+document.addEventListener("visibilitychange", function(){
+  if (nav.running && document.visibilityState === "visible") requestWakeLock();
+});
+</script>
+</body>
+</html>
