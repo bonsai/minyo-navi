@@ -37,5 +37,13 @@ Navi.config.spots = [
   {song:"尾鷲節", place:"尾鷲市街", muni:"尾鷲市", pref:"三重県", lat:34.0700, lng:136.1910, acc:"area", cat:"民謡"},
   {song:"桑名の殿様", place:"桑名宿", muni:"桑名市", pref:"三重県", lat:35.0620, lng:136.6840, acc:"area", cat:"民謡"},
   {song:"かんこ踊り（羯鼓踊）", place:"池山（野登寺）", muni:"亀山市", pref:"三重県", lat:34.8800, lng:136.4000, acc:"area", cat:"祭り・芸能"},
-  {song:"安乗の人形芝居", place:"安乗", muni:"志摩市", pref:"三重県", lat:34.3570, lng:136.9050, acc:"area", cat:"芝居・芸能"}
+  {song:"安乗の人形芝居", place:"安乗", muni:"志摩市", pref:"三重県", lat:34.3570, lng:136.9050, acc:"area", cat:"芝居・芸能"},
+  /* ミンヨウクエスト7曲（企画正本: minyou-projects/docs/udc2026/minyou-quest-7songs-20261225.md） */
+  {song:"大窪の地搗唄", place:"下津町大窪", muni:"海南市下津町大窪", pref:"和歌山県", lat:34.1300, lng:135.1700, acc:"area", cat:"労働歌", quest:1},
+  {song:"河内音頭", place:"常光寺周辺", muni:"八尾市", pref:"大阪府", lat:34.6170, lng:135.6000, acc:"area", cat:"盆踊り", quest:1},
+  {song:"おてもやん", place:"熊本市周辺", muni:"熊本市", pref:"熊本県", lat:32.8000, lng:130.7000, acc:"area", cat:"祭り・芸能", quest:1},
+  {song:"安来節", place:"安来市", muni:"安来市", pref:"島根県", lat:35.4300, lng:133.2500, acc:"area", cat:"民謡", quest:1},
+  {song:"ちゃっきり節", place:"静岡市周辺", muni:"静岡市", pref:"静岡県", lat:34.9770, lng:138.3830, acc:"area", cat:"民謡", quest:1},
+  {song:"佐渡おけさ", place:"相川周辺", muni:"佐渡市", pref:"新潟県", lat:38.0400, lng:138.3100, acc:"area", cat:"民謡", quest:1},
+  {song:"江州音頭", place:"彦根市・東近江市周辺", muni:"彦根市", pref:"滋賀県", lat:35.2700, lng:136.2600, acc:"area", cat:"音頭", quest:1}
 ];

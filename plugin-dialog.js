@@ -7,6 +7,52 @@ var DialogPlugin = {
   name: "dialog",
   install: function(ctx){
     var state = ctx.state, bus = ctx.bus;
+    /* セリフ正本: ミンヨウクエスト7曲企画 §3（minyou-projects/docs/udc2026/minyou-quest-7songs-20261225.md）
+       クエスト7曲は曲別セリフ・それ以外は土地別（民謡・民踊両対応） */
+    var QUEST_LINES = {
+      "大窪の地搗唄": { face: "🔨", name: "地搗きの精", lines: {
+        far:  "西のほうから、木槌の音が聞こえる。",
+        mid:  "ドン、ドンと。地面を固める唄じゃ。",
+        near: "槌のリズムに、足も勝手に揃う。",
+        in:   "ここが大窪。地を搗く唄は、土に残る。"
+      }},
+      "河内音頭": { face: "🥁", name: "河内の太鼓持ち", lines: {
+        far:  "河内の平野に、太鼓が遠雷のように鳴る。",
+        mid:  "盆の輪が回りだす。唄は止まらん。",
+        near: "取っての声が、頭から離れん。",
+        in:   "これが河内音頭。夜明けまで踊れるぞ。"
+      }},
+      "おてもやん": { face: "👟", name: "城下の御殿女中", lines: {
+        far:  "熊本の城下から、賑やかな太鼓が聞こえる。",
+        mid:  "おてもやん、おてもやん。誰のことじゃろうな。",
+        near: "輪の中に、笑い声が混ざってくる。",
+        in:   "到着じゃ。この唄は、熊本で生きた。"
+      }},
+      "安来節": { face: "🎣", name: "どじょうすくい師", lines: {
+        far:  "安来の街に、三味線の音がすっと流れる。",
+        mid:  "どじょすか、どじょすか。あの手の動き。",
+        near: "蛍の光みたいに、唄が細く伸びる。",
+        in:   "ここが安来。唄は今も生きとる。"
+      }},
+      "ちゃっきり節": { face: "🍚", name: "白秋の詩人", lines: {
+        far:  "鉄道の開通祝いの唄が、遠くで聞こえる。",
+        mid:  "ちゃっきり、ちゃっきり。茶漬けの唄？",
+        near: "白秋の詞が、軽く口をついて出る。",
+        in:   "これがちゃっきり節。昭和のはじめの速度じゃ。"
+      }},
+      "佐渡おけさ": { face: "⛴", name: "島の船頭", lines: {
+        far:  "海を渡った先に、ハンヤ節の気配。",
+        mid:  "おけさのリズムは、船に乗ってきた。",
+        near: "鼓と三味線が、崖っぷちで響く。",
+        in:   "ここが佐渡。おけさは島を巡る。"
+      }},
+      "江州音頭": { face: "🌊", name: "琵琶湖の音頭取り", lines: {
+        far:  "琵琶湖のほとりから、音頭の声がする。",
+        mid:  "これが元じゃ。河内も安来も、ここから。",
+        near: "近江の夜に、節回しが長く伸びる。",
+        in:   "ここが江州音頭のふるさと。源流に立った。"
+      }}
+    };
     var YOKAI = {
       "和歌山県": { face: "🦝", name: "バケ狸", lines: {
         far:  "まだ遠い。レーダーの向こうに、かすかな唄声がする。",
@@ -33,7 +79,10 @@ var DialogPlugin = {
         in:   "到着だ。この唄は、ここで生まれた。"
       }}
     };
-    function yokaiFor(pref){ return YOKAI[pref] || YOKAI["_default"]; }
+    function yokaiFor(pref, song){
+      if (song && QUEST_LINES[song]) return QUEST_LINES[song];
+      return YOKAI[pref] || YOKAI["_default"];
+    }
     function tierOf(distM){
       if (distM <= 500) return "in";
       if (distM <= 3000) return "near";
@@ -62,7 +111,7 @@ var DialogPlugin = {
       var c = state.computed[0];
       if (!c){ state.dialogTimer = setTimeout(dialogTick, 1000); return; }
       var distM = c.dist * 1000;
-      var y = yokaiFor(c.pref);
+      var y = yokaiFor(c.pref, c.song);
       var tier = tierOf(distM);
       var line = y.lines[tier] || y.lines.far;
 
