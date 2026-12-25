@@ -9,7 +9,7 @@
 open-minyo（傘）
  ├─ minyo-radar   ... レーダー（発見の入口・spot JSONを読むだけ）
  ├─ minyo-navi    ... 民謡・民踊ナビ（本repo・歩く体験の本体・Worker接続）
- ├─ kaidou-minyou ... スカウター（音のみ・視線不要・奈良）
+ ├─ kaidou-minyou ... スポット・座標の正本【DATABASE】（音声ナビUIは2026-12-25に本repoへ統合）
  ├─ minyo-map / neo-minyo-map ... ミンヨウマップ（地平・公開地図）
  ├─ minyo-sugoroku ... スゴロク（LAND内蔵・独立）
  └─ ミンヨウクエスト（企画層） ... 全国の7つの民謡・民踊を集める（正本: minyou-projects/docs/udc2026/minyou-quest-7songs-20261225.md）
@@ -18,16 +18,23 @@ open-minyo（傘）
 | 画面 | repo | データ依存 | Worker |
 |---|---|---|---|
 | レーダー | minyo-radar `app.html` | spot JSON（読むだけ） | 使わない（オフライン成立） |
-| **民謡・民踊ナビ** | **minyo-navi（本repo）** | spot JSON + Worker | **使う**（`/notes` `/sessions` `/spots`・認証必須） |
+| **民謡・民踊ナビ** | **minyo-navi（本repo）** | spot JSON（正本: kaidou-minyou `data/*.json`）+ Worker | **使う**（`/notes` `/sessions` `/spots`・認証必須） |
 | スカウター | minyo-radar `scouter.html` | spot JSON（音源はリンクのみ） | 使わない |
 | マップ | minyo-map系 | GSI/OSMタイル（外部） | 使わない |
 
 ## 疎結合のルール
 
-1. **spot JSON が唯一の正本**（minyo-db 由来）。全画面は読むだけ・座標は正本側でのみ修正
+1. **spot JSON が唯一の正本**（**bonsai/kaidou-minyou `data/<県>.json`**・2026-12-25 統合）。全画面は読むだけ・座標は正本側でのみ修正。`navi-data.js` はそのスナップショット（`Navi.config.spots` 最小契約 + `Navi.config.routes` 街道ルート）
 2. **Worker は民謡・民踊ナビだけが使う**。他画面のオフライン成立を壊さない
 3. **スゴロクはLANDに閉じ込める**（minyo-radar `dist-sugoroku/`）。外に出すときはLANDごと
 4. repo間の連携は URL/リンクとデータ契約（spot JSON・trailme points v0.1）のみ。import・iframeで他repoのコードを取り込まない
+
+## kaidou-minyou 統合（2026-12-25）
+
+音声ナビ「迷っていいとも！」（kaidou-minyou `voice-navi.html`・GPS接近を音とピングで案内）の責務は
+本repoの **plugin-dialog（対話ナビ・TTS）+ plugin-geo（spot:near 500m/200m/到着）** に統合済み。
+kaidou-minyou は【概念クラスDATABASE】として `data/<県>.json`（スポット・街道ルートの正本）のみを維持し、
+UI を持たない。座標修正・スポット追加は正本側で行い、`navi-data.js` を更新する。
 
 ## 認証
 

@@ -11,7 +11,7 @@ navi.html（40.8KB・単一ファイル）を、**換骨奪胎できるプラグ
 ```mermaid
 flowchart TD
     CORE["navi-core.js<br/>状態・イベントバス・レジストリ<br/>（DOMを持たない）"]
-    DATA["navi-data.js<br/>SPOTSデータ契約<br/>（spot JSON 正本 ← minyo-db）"]
+    DATA["navi-data.js<br/>SPOTSデータ契約<br/>（spot JSON 正本 ← kaidou-minyou data/）"]
     P1["plugin-geo.js<br/>GPS/watch/疑似trail"]
     P2["plugin-radar.js<br/>レーダー描画・blip"]
     P3["plugin-dialog.js<br/>対話ナビ・音声"]
@@ -67,9 +67,14 @@ const Navi = {
 
 ### SPOTS（navi-data.js / spot JSON 正本由来）
 
+正本は **bonsai/kaidou-minyou `data/<県>.json`**（2026-12-25 統合・5県36スポット + クエスト7曲のうち正本未収録5曲）。
+`navi-data.js` はそのスナップショット。座標修正は正本側でのみ行う。
+
 ```js
 // 最小契約。プラグインはこのキー以外を仮定しない
 { song, place, muni, pref, lat, lng, acc:'area'|'geocoded', cat }
+// 追加キー（radar が contract に従い参照）: id, quest(0|1), reading, kaidou, radius, note
+// Navi.config.routes: 街道ルート（正本 routes・spot id 参照）
 ```
 
 ### Worker API（plugin-notes.js が唯一保持）
@@ -107,7 +112,13 @@ API ベース URL は `Navi.config.apiBase` で注入（本番: `https://okubo-f
 4. plugin-notes を新規実装（§4 の Worker API・本日デプロイ済み Worker に対して認証付きで実測）
 5. 換骨奪胎の確認テスト：plugin-radar を外してリストのみ／plugin-dialog を差し替えて無音・の2ケース
 
-## 8. 検証状態（2026-12-25 時点）
+## 8. kaidou-minyou 統合（2026-12-25）
+
+音声ナビ「迷っていいとも！」の責務を plugin-dialog + plugin-geo に統合。
+`voice-navi.html` の正本データ（data/*.json）は kaidou-minyou が【概念クラスDATABASE】として維持し、
+本repoは契約キーで参照する（import・iframe でコードを取り込まない）。
+
+## 9. 検証状態（2026-12-25 時点）
 
 - PR #69 **MERGED**（9fac668）・Worker 再デプロイ済み → `https://okubo-field-walk-20261224.vonsai-apps.workers.dev`
 - 本番 `/notes` `/sessions` 無認証 GET → **403**（認証効いていることを実測）
